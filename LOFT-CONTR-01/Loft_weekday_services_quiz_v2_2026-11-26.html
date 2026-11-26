@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Լոֆթ — աշխատանքային օրերի ծառայությունների պայմանագիր · հարցաշար</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--ink:#1d2433;--muted:#5d6678;--acc:#2b4cb3;--acc2:#e8edfb;--ok:#1f8a4c;--line:#dfe3ea}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",Sylfaen,"DejaVu Sans",Arial,sans-serif}
+.wrap{max-width:820px;margin:0 auto;padding:20px 16px 120px}
+header{background:linear-gradient(135deg,#22388a,#3a5fd1);color:#fff;border-radius:16px;padding:24px 22px}
+header h1{margin:0 0 8px;font-size:22px}
+header p{margin:0 0 10px;opacity:.95}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:8px;overflow:hidden;margin-top:12px}
+.bar i{display:block;height:100%;width:0;background:#fff;transition:width .3s}
+.count{font-size:14px;margin-top:6px;opacity:.9}
+.note{background:var(--card);border-radius:12px;padding:14px 18px;margin:16px 0;border:1px solid var(--line)}
+.q{background:var(--card);border-radius:14px;padding:18px;margin:14px 0;border:1px solid var(--line)}
+.q.done{border-color:var(--ok)}
+.q h2{font-size:17px;margin:0 0 6px;display:flex;gap:10px;align-items:flex-start}
+.num{background:var(--acc2);color:var(--acc);border-radius:50%;min-width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;font-size:14px}
+.why{background:#f7f8fb;border-left:4px solid var(--acc);padding:8px 12px;border-radius:6px;color:var(--muted);font-size:14.5px;margin:8px 0 12px}
+label.opt{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border:1px solid var(--line);border-radius:10px;margin:6px 0;cursor:pointer}
+label.opt:hover{background:#fafbff}
+label.opt input{margin-top:4px}
+textarea{width:100%;min-height:56px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;margin-top:8px}
+.tools{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.96);border-top:1px solid var(--line);padding:10px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+button{border:0;border-radius:10px;padding:10px 14px;font:inherit;font-size:14.5px;cursor:pointer;background:var(--acc2);color:var(--acc)}
+button.main{background:var(--acc);color:#fff}
+button.wa{background:#1f8a4c;color:#fff}
+#sum{display:none;white-space:pre-wrap;background:var(--card);border:2px solid var(--acc);border-radius:14px;padding:16px;margin-top:18px;font-size:14.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Լոֆթ — աշխատանքային օրերի պայմանագիր</h1>
+  <p>Հայկ ջան, մի քանի կարճ հարց պայմանագրի համար։</p>
+  <div class="bar"><i id="pg"></i></div>
+  <div class="count" id="cnt">Պատասխանված է 0 / 11 հարց</div>
+</header>
+
+<div class="note">Ընտրեք հարմար տարբերակը։ Ցանկացած հարց կարող եք բաց թողնել։ Գինը թողնում ենք դատարկ։ Վերջում՝ «Ուղարկել WhatsApp-ով»։</div>
+
+<div id="qs"></div>
+<div id="sum"></div>
+</div>
+
+<div class="tools">
+  <button class="main" onclick="showSum()">Տեսնել ամփոփումը</button>
+  <button onclick="copySum()">Պատճենել</button>
+  <button class="wa" onclick="wa()">Ուղարկել WhatsApp-ով</button>
+  <button onclick="dl()">Ներբեռնել</button>
+  <button onclick="if(confirmClear())clearAll()">Մաքրել</button>
+</div>
+
+<script>
+const Q=[{"t": "Ո՞ր ընկերությունն է կնքելու պայմանագիրը", "why": "Ճիշտ անունը գրելու համար։", "o": ["«ԼՈՖԹ» ՍՊԸ", "«Քովորքինգ» ՍՊԸ", "Դուք խորհուրդ տվեք", "Դեռ կորոշենք"]}, {"t": "Ի՞նչ է անելու պատվիրատուն", "why": "Եթե գիտեք, գրեք նաև ընկերության անունը։", "o": ["Գրասենյակային աշխատանք", "Դասընթացներ", "Երկուսն էլ", "Միևնույն է"]}, {"t": "Մարդկանց քանակը", "why": "", "o": ["Միևնույն է, սահմանափակում չկա", "Կոնկրետ թիվ (գրեք)", "Կքննարկենք պատվիրատուի հետ"]}, {"t": "Ծառայությունների ժամերը", "why": "", "o": ["08:00–18:30, երկ–ուրբ", "Կքննարկենք պատվիրատուի հետ", "Այլ"]}, {"t": "Տոն օրերը (աշխատանքային օրերին)", "why": "", "o": ["Միևնույն է", "Ծառայություն չկա, գինը չի փոխվում", "Ծառայությունը շարունակվում է", "Գինը նվազում է"]}, {"t": "Տարածքը", "why": "", "o": ["Ամբողջ Լոֆթը", "Որոշ գոտիներ", "Լոֆթն է որոշում", "Կքննարկենք պատվիրատուի հետ"]}, {"t": "Ձեր անձնակազմը այդ ժամերին", "why": "Մեր աշխատակցի ներկայությունը օգնում է, որ սա լինի ծառայություն, ոչ վարձակալություն։", "o": ["Ամբողջ օրը", "Բացում-փակում", "Ըստ անհրաժեշտության", "Ներկա չի լինի"]}, {"t": "Ի՞նչ է ներառված գնի մեջ", "why": "Կարող եք ընտրել մի քանիսը։", "m": true, "o": ["Այն ամենը, ինչ սովորաբար տալիս ենք", "Ինտերնետ", "Կոմունալ", "Մաքրություն", "Անվտանգություն / ընդունարան", "Սուրճ, թեյ, ջուր", "Սարքավորումներ", "Իրերի պահպանման տեղ"]}, {"t": "Իրերը երեկոյան և շաբաթ-կիրակի", "why": "", "o": ["Տալիս ենք պահպանման տեղ", "Ամեն օր տանում են", "Թողնում են՝ իրենց ռիսկով", "Կքննարկենք պատվիրատուի հետ"]}, {"t": "Լոֆթը նույնպե՞ս կարող է դուրս գալ 2 ամսվա ծանուցմամբ", "why": "", "o": ["Այո, երկու կողմն էլ", "Ոչ, միայն խախտման դեպքում", "Միևնույն է"]}, {"t": "Մեկնարկի ամսաթիվը", "why": "", "o": ["Թողնում ենք դատարկ", "Գրում եմ մեկնաբանությունում"]}];
+const KEY="loft_weekday_quiz_v2";
+let S={};try{S=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){S={}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function render(){
+ const box=document.getElementById("qs");
+ box.innerHTML=Q.map((q,i)=>{
+  const a=S[i]||{};const type=q.m?"checkbox":"radio";
+  const opts=q.o.map((o,j)=>{const ch=q.m?((a.v||[]).includes(j)):a.v===j;return `<label class="opt"><input type="${type}" name="q${i}" ${ch?"checked":""} onchange="pick(${i},${j},this.checked)"><span>${esc(o)}</span></label>`}).join("");
+  return `<div class="q ${done(i)?"done":""}" id="b${i}"><h2><span class="num">${i+1}</span><span>${esc(q.t)}</span></h2>${q.why?`<div class="why">${esc(q.why)}</div>`:""}${opts}<textarea placeholder="Մեկնաբանություն" oninput="cm(${i},this.value)">${esc(a.c||"")}</textarea></div>`}).join("");
+ prog();
+}
+function done(i){const a=S[i];if(!a)return false;return Q[i].m?((a.v||[]).length>0||!!(a.c||"").trim()):(a.v!==undefined||!!(a.c||"").trim())}
+function pick(i,j,ch){S[i]=S[i]||{};if(Q[i].m){let v=S[i].v||[];v=ch?[...new Set([...v,j])]:v.filter(x=>x!==j);S[i].v=v}else S[i].v=j;save();document.getElementById("b"+i).classList.toggle("done",done(i));prog()}
+function cm(i,v){S[i]=S[i]||{};S[i].c=v;save();document.getElementById("b"+i).classList.toggle("done",done(i));prog()}
+function prog(){const n=Q.filter((_,i)=>done(i)).length;document.getElementById("cnt").textContent=`Պատասխանված է ${n} / ${Q.length} հարց`;document.getElementById("pg").style.width=(100*n/Q.length)+"%"}
+function text(){return "Լոֆթ — աշխատանքային օրերի պայմանագիր · պատասխաններ\n\n"+Q.map((q,i)=>{const a=S[i]||{};let ans;if(q.m)ans=(a.v||[]).map(j=>"• "+q.o[j]).join("\n")||"—";else ans=a.v!==undefined?q.o[a.v]:"—";return `${i+1}. ${q.t}\n${ans}${a.c&&a.c.trim()?"\nՄեկնաբանություն՝ "+a.c.trim():""}`}).join("\n\n")}
+function showSum(){const s=document.getElementById("sum");s.textContent=text();s.style.display="block";s.scrollIntoView({behavior:"smooth"})}
+function copySum(){const t=text();if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>flash("Պատճենված է"),()=>showSum());else showSum()}
+function wa(){window.open("https://wa.me/?text="+encodeURIComponent(text()),"_blank")}
+function dl(){const b=new Blob([text()],{type:"text/plain;charset=utf-8"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="Loft_quiz_answers.txt";a.click()}
+function confirmClear(){return Object.keys(S).length===0||document.getElementById("sum").dataset.c==="1"||(document.getElementById("sum").dataset.c="1",flash("Սեղմեք «Մաքրել» ևս մեկ անգամ՝ հաստատելու համար"),false)}
+function clearAll(){S={};save();document.getElementById("sum").dataset.c="";document.getElementById("sum").style.display="none";render()}
+function flash(m){const n=document.createElement("div");n.textContent=m;n.style.cssText="position:fixed;top:16px;left:50%;transform:translateX(-50%);background:#1d2433;color:#fff;padding:8px 14px;border-radius:10px;z-index:9";document.body.appendChild(n);setTimeout(()=>n.remove(),1800)}
+render();
+</script>
+</body>
+</html>
